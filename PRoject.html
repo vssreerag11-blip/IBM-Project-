@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel Vista · Executive Dashboard</title>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background: #eef2f7;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 0;
+    }
+
+    /* ---------- LOGIN CARD ---------- */
+    .login-container {
+      background: #ffffff;
+      padding: 2.8rem 2.8rem 2.5rem;
+      border-radius: 40px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      margin-top: 10vh;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    .login-container .brand-icon {
+      font-size: 3.2rem;
+      color: #1e3a5f;
+      background: #f0f5fb;
+      width: 80px;
+      height: 80px;
+      line-height: 80px;
+      border-radius: 50%;
+      margin: 0 auto 0.5rem;
+    }
+    .login-container h1 {
+      font-weight: 600;
+      font-size: 2.2rem;
+      color: #1e2a3a;
+      letter-spacing: -0.5px;
+    }
+    .login-container .subhead {
+      color: #5e6f82;
+      margin-bottom: 2rem;
+      font-size: 0.95rem;
+      border-bottom: 2px solid #e9edf4;
+      padding-bottom: 1.2rem;
+    }
+    .input-group {
+      text-align: left;
+      margin-bottom: 1.5rem;
+    }
+    .input-group label {
+      font-weight: 500;
+      font-size: 0.85rem;
+      color: #1e2a3a;
+      display: block;
+      margin-bottom: 0.3rem;
+      letter-spacing: 0.3px;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 0.9rem 1.2rem;
+      border: 1.5px solid #dce3ec;
+      border-radius: 30px;
+      font-size: 1rem;
+      background: #fafcff;
+      transition: 0.2s;
+    }
+    .input-group input:focus {
+      border-color: #1e3a5f;
+      box-shadow: 0 0 0 4px rgba(30, 58, 95, 0.12);
+      outline: none;
+    }
+    .login-btn {
+      width: 100%;
+      background: #1e3a5f;
+      color: white;
+      border: none;
+      padding: 0.95rem;
+      border-radius: 40px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 0.4rem;
+      letter-spacing: 0.5px;
+      box-shadow: 0 8px 18px rgba(30, 58, 95, 0.2);
+    }
+    .login-btn:hover {
+      background: #163049;
+      transform: scale(1.01);
+      box-shadow: 0 12px 24px rgba(30, 58, 95, 0.3);
+    }
+    .error-msg {
+      color: #b13e3e;
+      font-size: 0.9rem;
+      margin-top: 1rem;
+      min-height: 1.6rem;
+    }
+
+    /* ---------- DASHBOARD (full width, no square) ---------- */
+    .dashboard {
+      display: none;
+      width: 100%;
+      min-height: 100vh;
+      background: #eef2f7;
+      padding: 1.8rem 2.5rem 2.5rem;
+    }
+    .dashboard.active {
+      display: block;
+    }
+
+    /* header with nav */
+    .dash-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem 1.5rem;
+      margin-bottom: 2rem;
+      background: transparent;
+      padding: 0 0 0.5rem 0;
+      border-bottom: 2px solid #dce3ec;
+    }
+    .dash-header .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .dash-header .brand i {
+      font-size: 2rem;
+      color: #1e3a5f;
+      background: white;
+      padding: 0.5rem;
+      border-radius: 18px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.02);
+    }
+    .dash-header h2 {
+      font-weight: 600;
+      font-size: 1.8rem;
+      color: #1e2a3a;
+      letter-spacing: -0.3px;
+    }
+    .header-actions {
+      display: flex;
+      gap: 0.8rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      background: white;
+      border: 1px solid #dce3ec;
+      padding: 0.6rem 1.4rem;
+      border-radius: 40px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: #1e2a3a;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.01);
+    }
+    .nav-btn i { color: #1e3a5f; }
+    .nav-btn:hover {
+      background: #1e3a5f;
+      color: white;
+      border-color: #1e3a5f;
+    }
+    .nav-btn:hover i { color: white; }
+    .nav-btn.active {
+      background: #1e3a5f;
+      color: white;
+      border-color: #1e3a5f;
+    }
+    .nav-btn.active i { color: white; }
+    .logout-btn {
+      background: transparent;
+      border: 1px solid #dce3ec;
+      padding: 0.6rem 1.6rem;
+      border-radius: 40px;
+      font-weight: 500;
+      color: #1e2a3a;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .logout-btn:hover {
+      background: #1e2a3a;
+      color: white;
+      border-color: #1e2a3a;
+    }
+
+    /* page containers */
+    .page {
+      display: none;
+      animation: fade 0.25s ease;
+    }
+    .page.active-page {
+      display: block;
+    }
+    @keyframes fade { from { opacity: 0.3; } to { opacity: 1; } }
+
+    /* ----- PAGE 1: REVIEWS ----- */
+    .reviews-container {
+      background: white;
+      border-radius: 30px;
+      padding: 1.5rem 2rem 1.8rem;
+      border: 1px solid #e9edf4;
+    }
+    .reviews-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .reviews-header h3 {
+      font-weight: 500;
+      color: #1e2a3a;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .filter-group {
+      display: flex;
+      gap: 0.8rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .filter-group label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #1e2a3a;
+    }
+    .filter-group select {
+      padding: 0.5rem 1.2rem;
+      border-radius: 30px;
+      border: 1.5px solid #dce3ec;
+      background: white;
+      font-size: 0.9rem;
+      cursor: pointer;
+      outline: none;
+      transition: 0.15s;
+    }
+    .filter-group select:focus {
+      border-color: #1e3a5f;
+      box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.1);
+    }
+    .review-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+      border-bottom: 1px solid #eff2f8;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .review-item:last-child { border: none; }
+    .review-item .guest {
+      font-weight: 600;
+      color: #0b1a2a;
+      min-width: 100px;
+    }
+    .review-item .comment {
+      color: #3a4d62;
+      flex: 2;
+      min-width: 150px;
+    }
+    .review-item .rating {
+      background: #eef3fa;
+      padding: 0.15rem 1rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .rating.good { background: #d4f0e4; color: #1a6e4a; }
+    .rating.avg { background: #fef2d6; color: #9e6f1a; }
+    .rating.poor { background: #fce1e1; color: #b13e3e; }
+    .review-date { font-size: 0.75rem; color: #7a8b9f; min-width: 70px; }
+
+    /* ----- PAGE 2: GRAPHS ----- */
+    .graphs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    .graph-card {
+      background: white;
+      border-radius: 30px;
+      padding: 1.5rem 1.5rem 1rem;
+      border: 1px solid #e9edf4;
+    }
+    .graph-card h3 {
+      font-weight: 500;
+      color: #1e2a3a;
+      margin-bottom: 0.6rem;
+    }
+    .graph-card canvas { max-height: 200px; max-width: 100%; }
+
+    /* ----- PAGE 3: COMPLAINTS ----- */
+    .complaint-container {
+      background: white;
+      border-radius: 30px;
+      padding: 1.8rem 2rem 2rem;
+      border: 1px solid #e9edf4;
+    }
+    .complaint-container h3 {
+      font-weight: 500;
+      color: #1e2a3a;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .complaint-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem 2rem;
+    }
+    .complaint-form .full-width {
+      grid-column: 1 / -1;
+    }
+    .complaint-form label {
+      font-weight: 500;
+      font-size: 0.85rem;
+      color: #1e2a3a;
+      display: block;
+      margin-bottom: 0.3rem;
+    }
+    .complaint-form input,
+    .complaint-form select,
+    .complaint-form textarea {
+      width: 100%;
+      padding: 0.7rem 1.2rem;
+      border: 1.5px solid #dce3ec;
+      border-radius: 20px;
+      font-size: 0.95rem;
+      background: #fafcff;
+      transition: 0.15s;
+      font-family: inherit;
+    }
+    .complaint-form input:focus,
+    .complaint-form select:focus,
+    .complaint-form textarea:focus {
+      border-color: #1e3a5f;
+      box-shadow: 0 0 0 4px rgba(30, 58, 95, 0.08);
+      outline: none;
+    }
+    .complaint-form textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+    .submit-complaint {
+      background: #1e3a5f;
+      color: white;
+      border: none;
+      padding: 0.8rem 2.2rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+      justify-self: start;
+      box-shadow: 0 4px 12px rgba(30, 58, 95, 0.15);
+    }
+    .submit-complaint:hover {
+      background: #163049;
+      transform: scale(1.01);
+    }
+    .complaint-message {
+      margin-top: 1rem;
+      padding: 0.8rem 1.2rem;
+      border-radius: 20px;
+      font-weight: 500;
+      display: none;
+    }
+    .complaint-message.success {
+      display: block;
+      background: #d4f0e4;
+      color: #1a6e4a;
+    }
+    .complaint-message.error {
+      display: block;
+      background: #fce1e1;
+      color: #b13e3e;
+    }
+    .complaint-list {
+      margin-top: 2rem;
+      border-top: 2px solid #eef2f7;
+      padding-top: 1.2rem;
+    }
+    .complaint-list h4 {
+      font-weight: 500;
+      color: #1e2a3a;
+      margin-bottom: 0.8rem;
+    }
+    .complaint-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.7rem 0;
+      border-bottom: 1px solid #eff2f8;
+      font-size: 0.9rem;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+    .complaint-item .c-guest { font-weight: 600; color: #0b1a2a; min-width: 100px; }
+    .complaint-item .c-text { color: #3a4d62; flex: 2; min-width: 150px; }
+    .complaint-item .c-status {
+      background: #fef2d6;
+      padding: 0.1rem 1rem;
+      border-radius: 30px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #9e6f1a;
+    }
+    .complaint-item .c-status.resolved { background: #d4f0e4; color: #1a6e4a; }
+
+    /* ----- PAGE 4: OVERVIEW ----- */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2.2rem;
+    }
+    .kpi-card {
+      background: white;
+      padding: 1.2rem 1.2rem 1rem;
+      border-radius: 28px;
+      border: 1px solid #e9edf4;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+    }
+    .kpi-card .label {
+      font-size: 0.85rem;
+      color: #4d6278;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+    }
+    .kpi-card .value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #0b1a2a;
+      margin: 0.1rem 0 0.1rem;
+    }
+    .kpi-card .trend {
+      font-size: 0.75rem;
+      background: #e3f3ec;
+      padding: 0.2rem 0.9rem;
+      border-radius: 30px;
+      display: inline-block;
+      color: #1a6e4a;
+    }
+    .kpi-card .trend.down { background: #fce8e8; color: #b13e3e; }
+
+    .chart-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.8rem;
+      margin-bottom: 2rem;
+    }
+    .chart-box {
+      background: white;
+      border-radius: 28px;
+      padding: 1.2rem 1.2rem 0.8rem;
+      border: 1px solid #e9edf4;
+    }
+    .chart-box h3 {
+      font-weight: 500;
+      color: #1e2a3a;
+      font-size: 1rem;
+      margin-bottom: 0.4rem;
+      padding-left: 0.2rem;
+    }
+    .chart-box canvas { max-height: 190px; max-width: 100%; }
+
+    /* responsive */
+    @media (max-width: 800px) {
+      .chart-row, .graphs-grid { grid-template-columns: 1fr; }
+      .complaint-form { grid-template-columns: 1fr; }
+      .dash-header { flex-direction: column; align-items: stretch; }
+      .header-actions { flex-wrap: wrap; }
+      .reviews-header { flex-direction: column; align-items: stretch; }
+      .dashboard { padding: 1rem; }
+    }
+    @media (max-width: 500px) {
+      .login-container { padding: 2rem 1.2rem; }
+      .dashboard { padding: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage" class="login-container">
+  <div class="brand-icon"><i class="fas fa-hotel"></i></div>
+  <h1>Hotel Vista</h1>
+  <div class="subhead">Executive experience dashboard</div>
+  <div class="input-group">
+    <label><i class="fas fa-user" style="margin-right: 8px;"></i>Username</label>
+    <input type="text" id="usernameInput" placeholder="admin" value="admin">
+  </div>
+  <div class="input-group">
+    <label><i class="fas fa-lock" style="margin-right: 8px;"></i>Password</label>
+    <input type="password" id="passwordInput" placeholder="••••" value="1234">
+  </div>
+  <button class="login-btn" id="loginBtn"><i class="fas fa-sign-in-alt" style="margin-right: 10px;"></i>Sign in</button>
+  <div id="loginError" class="error-msg"></div>
+</div>
+
+<!-- DASHBOARD (full width, no enclosing square) -->
+<div id="dashboardPage" class="dashboard">
+  <!-- header -->
+  <div class="dash-header">
+    <div class="brand">
+      <i class="fas fa-hotel"></i>
+      <h2>Vista · Dashboard</h2>
+    </div>
+    <div class="header-actions">
+      <button class="nav-btn active" data-page="page1"><i class="fas fa-star"></i> Reviews</button>
+      <button class="nav-btn" data-page="page2"><i class="fas fa-chart-bar"></i> Graphs</button>
+      <button class="nav-btn" data-page="page3"><i class="fas fa-exclamation-triangle"></i> Complaints</button>
+      <button class="nav-btn" data-page="page4"><i class="fas fa-home"></i> Overview</button>
+      <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </div>
+
+  <!-- PAGE 1: Reviews -->
+  <div id="page1" class="page active-page">
+    <div class="reviews-container">
+      <div class="reviews-header">
+        <h3><i class="fas fa-star" style="color:#d4a43a;"></i> Guest reviews</h3>
+        <div class="filter-group">
+          <label for="sortFilter"><i class="fas fa-filter"></i> Sort by:</label>
+          <select id="sortFilter">
+            <option value="rating-desc">Rating (high to low)</option>
+            <option value="rating-asc">Rating (low to high)</option>
+            <option value="date-desc" selected>Newest first</option>
+            <option value="date-asc">Oldest first</option>
+          </select>
+        </div>
+      </div>
+      <div id="reviewsList"></div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: Graphs -->
+  <div id="page2" class="page">
+    <div class="graphs-grid">
+      <div class="graph-card"><h3><i class="fas fa-chart-column" style="color:#1e3a5f;"></i> Satisfaction by category</h3><canvas id="barChart2" height="200"></canvas></div>
+      <div class="graph-card"><h3><i class="fas fa-chart-line"></i> Weekly sentiment trend</h3><canvas id="lineChart2" height="200"></canvas></div>
+      <div class="graph-card" style="grid-column: span 1;"><h3><i class="fas fa-pie-chart"></i> Service breakdown</h3><canvas id="pieChart" height="200"></canvas></div>
+      <div class="graph-card" style="grid-column: span 1;"><h3><i class="fas fa-bell"></i> Alerts & occupancy</h3><canvas id="doughnutChart" height="200"></canvas></div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: Complaints -->
+  <div id="page3" class="page">
+    <div class="complaint-container">
+      <h3><i class="fas fa-exclamation-triangle" style="color:#b13e3e;"></i> Submit a complaint</h3>
+      <form id="complaintForm" class="complaint-form">
+        <div>
+          <label for="compGuest">Guest name</label>
+          <input type="text" id="compGuest" placeholder="Your name" required>
+        </div>
+        <div>
+          <label for="compRoom">Room number</label>
+          <input type="text" id="compRoom" placeholder="e.g. 405">
+        </div>
+        <div class="full-width">
+          <label for="compCategory">Category</label>
+          <select id="compCategory">
+            <option value="Housekeeping">Housekeeping</option>
+            <option value="Front Desk">Front Desk</option>
+            <option value="F&B / Restaurant">F&B / Restaurant</option>
+            <option value="Maintenance">Maintenance</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="full-width">
+          <label for="compDesc">Description</label>
+          <textarea id="compDesc" placeholder="Please describe your issue in detail..." required></textarea>
+        </div>
+        <div class="full-width" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+          <button type="submit" class="submit-complaint"><i class="fas fa-paper-plane"></i> Submit complaint</button>
+          <span id="compFeedback" class="complaint-message"></span>
+        </div>
+      </form>
+
+      <div class="complaint-list">
+        <h4><i class="fas fa-list"></i> Recent complaints</h4>
+        <div id="complaintList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 4: Overview -->
+  <div id="page4" class="page">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="label"><i class="fas fa-star" style="color:#d4a43a;"></i> Avg. rating</div><div class="value">4.7</div><span class="trend"><i class="fas fa-arrow-up"></i> +6%</span></div>
+      <div class="kpi-card"><div class="label"><i class="fas fa-smile"></i> Satisfaction</div><div class="value">92%</div><span class="trend"><i class="fas fa-arrow-up"></i> +3%</span></div>
+      <div class="kpi-card"><div class="label"><i class="fas fa-undo-alt"></i> Return rate</div><div class="value">68%</div><span class="trend"><i class="fas fa-arrow-up"></i> +2%</span></div>
+      <div class="kpi-card"><div class="label"><i class="fas fa-comment"></i> Feedback</div><div class="value">124</div><span class="trend down"><i class="fas fa-arrow-down"></i> -2%</span></div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-box"><h3><i class="fas fa-face-smile" style="color:#1e3a5f;"></i> Category satisfaction</h3><canvas id="barChart1" height="180"></canvas></div>
+      <div class="chart-box"><h3><i class="fas fa-calendar-week"></i> Weekly sentiment</h3><canvas id="lineChart1" height="180"></canvas></div>
+    </div>
+    <div style="background:white; border-radius:28px; padding:1rem 1.5rem; border:1px solid #e9edf4; margin-top:0.5rem;">
+      <p style="color:#2a405a;"><i class="fas fa-info-circle" style="color:#1e3a5f;"></i> Use <strong>Reviews</strong> for guest feedback, <strong>Graphs</strong> for charts, or <strong>Complaints</strong> to log issues.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ----- Login / Logout -----
+    const loginPage = document.getElementById('loginPage');
+    const dashboard = document.getElementById('dashboardPage');
+    const loginBtn = document.getElementById('loginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const username = document.getElementById('usernameInput');
+    const password = document.getElementById('passwordInput');
+    const errorMsg = document.getElementById('loginError');
+
+    function handleLogin() {
+      if (username.value.trim() === 'admin' && password.value.trim() === '1234') {
+        errorMsg.textContent = '';
+        loginPage.style.display = 'none';
+        dashboard.classList.add('active');
+        renderReviews();
+        renderComplaints();
+        setTimeout(initAllCharts, 120);
+      } else {
+        errorMsg.textContent = '❌ Invalid credentials. Use admin / 1234';
+      }
+    }
+    function handleLogout() {
+      dashboard.classList.remove('active');
+      loginPage.style.display = 'block';
+      username.value = 'admin';
+      password.value = '1234';
+      errorMsg.textContent = '';
+    }
+
+    loginBtn.addEventListener('click', handleLogin);
+    logoutBtn.addEventListener('click', handleLogout);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && loginPage.style.display !== 'none') handleLogin();
+    });
+
+    // ----- Navigation (pages) -----
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const pages = {
+      page1: document.getElementById('page1'),
+      page2: document.getElementById('page2'),
+      page3: document.getElementById('page3'),
+      page4: document.getElementById('page4')
+    };
+
+    navBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        navBtns.forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        const pageId = this.dataset.page;
+        Object.keys(pages).forEach(key => {
+          pages[key].classList.remove('active-page');
+        });
+        if (pages[pageId]) pages[pageId].classList.add('active-page');
+        if (pageId === 'page2' || pageId === 'page4') {
+          setTimeout(initAllCharts, 50);
+        }
+        if (pageId === 'page1') renderReviews();
+        if (pageId === 'page3') renderComplaints();
+      });
+    });
+
+    // ----- REVIEWS DATA & FILTER -----
+    const reviewData = [
+      { guest: 'Elena M.', comment: 'Amazing service, very attentive staff.', rating: 5.0, date: '2026-06-30T10:30:00' },
+      { guest: 'James K.', comment: 'Room was clean but breakfast could improve.', rating: 3.8, date: '2026-06-30T07:15:00' },
+      { guest: 'Sophia L.', comment: 'Beautiful view, will come back for sure.', rating: 4.9, date: '2026-06-29T22:00:00' },
+      { guest: 'Raj P.', comment: 'Check-in was slow, but staff friendly.', rating: 3.5, date: '2026-06-29T14:20:00' },
+      { guest: 'Mia W.', comment: 'Pool area needs maintenance.', rating: 2.9, date: '2026-06-28T18:45:00' },
+      { guest: 'Carlos G.', comment: 'Excellent concierge, very helpful.', rating: 4.8, date: '2026-06-28T09:10:00' },
+      { guest: 'Aisha K.', comment: 'Loved the spa and the quiet atmosphere.', rating: 4.7, date: '2026-06-27T16:30:00' },
+      { guest: 'David M.', comment: 'Room service was slow, but food was good.', rating: 3.2, date: '2026-06-27T11:00:00' }
+    ];
+
+    function getRatingClass(rating) {
+      if (rating >= 4.5) return 'good';
+      if (rating >= 3.5) return 'avg';
+      return 'poor';
+    }
+
+    function formatDate(dateStr) {
+      const d = new Date(dateStr);
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function renderReviews() {
+      const sortValue = document.getElementById('sortFilter').value;
+      const list = document.getElementById('reviewsList');
+      let sorted = [...reviewData];
+
+      switch(sortValue) {
+        case 'rating-desc': sorted.sort((a,b) => b.rating - a.rating); break;
+        case 'rating-asc': sorted.sort((a,b) => a.rating - b.rating); break;
+        case 'date-desc': sorted.sort((a,b) => new Date(b.date) - new Date(a.date)); break;
+        case 'date-asc': sorted.sort((a,b) => new Date(a.date) - new Date(b.date)); break;
+        default: break;
+      }
+
+      list.innerHTML = sorted.map(r => `
+        <div class="review-item">
+          <span class="guest"><i class="fas fa-user-circle" style="color:#1e3a5f;"></i> ${r.guest}</span>
+          <span class="comment">“${r.comment}”</span>
+          <span class="rating ${getRatingClass(r.rating)}">${r.rating.toFixed(1)}</span>
+          <span class="review-date"><i class="far fa-calendar-alt"></i> ${formatDate(r.date)}</span>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('sortFilter').addEventListener('change', renderReviews);
+
+    // ----- COMPLAINTS -----
+    let complaints = [
+      { guest: 'Robert J.', room: '302', category: 'Housekeeping', desc: 'Towel rack was broken.', status: 'Pending', date: '2026-06-29' },
+      { guest: 'Linda T.', room: '415', category: 'F&B / Restaurant', desc: 'Breakfast buffet was cold.', status: 'Resolved', date: '2026-06-28' }
+    ];
+
+    function renderComplaints() {
+      const list = document.getElementById('complaintList');
+      if (complaints.length === 0) {
+        list.innerHTML = '<p style="color:#7a8b9f; padding:0.5rem 0;">No complaints logged yet.</p>';
+        return;
+      }
+      list.innerHTML = complaints.map(c => `
+        <div class="complaint-item">
+          <span class="c-guest"><i class="fas fa-user"></i> ${c.guest}</span>
+          <span class="c-text">${c.desc} <span style="font-size:0.75rem;color:#7a8b9f;">(Room ${c.room} · ${c.category})</span></span>
+          <span class="c-status ${c.status === 'Resolved' ? 'resolved' : ''}">${c.status}</span>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('complaintForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const guest = document.getElementById('compGuest').value.trim();
+      const room = document.getElementById('compRoom').value.trim();
+      const category = document.getElementById('compCategory').value;
+      const desc = document.getElementById('compDesc').value.trim();
+      const feedback = document.getElementById('compFeedback');
+
+      if (!guest || !desc) {
+        feedback.textContent = '❌ Please fill in guest name and description.';
+        feedback.className = 'complaint-message error';
+        return;
+      }
+
+      complaints.unshift({
+        guest: guest,
+        room: room || 'N/A',
+        category: category,
+        desc: desc,
+        status: 'Pending',
+        date: new Date().toISOString().slice(0,10)
+      });
+
+      renderComplaints();
+      feedback.textContent = '✅ Complaint submitted successfully!';
+      feedback.className = 'complaint-message success';
+      this.reset();
+      setTimeout(() => { feedback.className = 'complaint-message'; }, 3000);
+    });
+
+    // ----- Charts -----
+    let charts = {};
+
+    function destroyCharts() {
+      Object.values(charts).forEach(chart => { if (chart) chart.destroy(); });
+      charts = {};
+    }
+
+    function initAllCharts() {
+      destroyCharts();
+
+      const barData = {
+        labels: ['Cleanliness', 'Service', 'Amenities', 'Value', 'Location'],
+        datasets: [{
+          label: 'Rating',
+          data: [4.8, 4.5, 4.2, 4.0, 4.6],
+          backgroundColor: ['#1e3a5f', '#2e5a7f', '#4a7a9f', '#6a9abf', '#8abade'],
+          borderRadius: 8
+        }]
+      };
+      const lineData = {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        datasets: [{
+          label: 'Sentiment',
+          data: [3.9, 4.1, 4.3, 4.0, 4.5, 4.7, 4.6],
+          borderColor: '#1e3a5f',
+          tension: 0.2,
+          fill: false,
+          pointBackgroundColor: '#1e3a5f'
+        }]
+      };
+
+      const ctxBar1 = document.getElementById('barChart1')?.getContext('2d');
+      const ctxBar2 = document.getElementById('barChart2')?.getContext('2d');
+      if (ctxBar1) charts.bar1 = new Chart(ctxBar1, { type: 'bar', data: barData, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 5 } } } });
+      if (ctxBar2) charts.bar2 = new Chart(ctxBar2, { type: 'bar', data: barData, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 5 } } } });
+
+      const ctxLine1 = document.getElementById('lineChart1')?.getContext('2d');
+      const ctxLine2 = document.getElementById('lineChart2')?.getContext('2d');
+      if (ctxLine1) charts.line1 = new Chart(ctxLine1, { type: 'line', data: lineData, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 5 } } } });
+      if (ctxLine2) charts.line2 = new Chart(ctxLine2, { type: 'line', data: lineData, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 5 } } } });
+
+      const ctxPie = document.getElementById('pieChart')?.getContext('2d');
+      if (ctxPie) {
+        charts.pie = new Chart(ctxPie, {
+          type: 'pie',
+          data: {
+            labels: ['Housekeeping', 'Front desk', 'F&B', 'Spa'],
+            datasets: [{ data: [32, 28, 22, 18], backgroundColor: ['#1e3a5f', '#3a6a8f', '#5a8aaa', '#8abade'] }]
+          },
+          options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+      }
+
+      const ctxDoughnut = document.getElementById('doughnutChart')?.getContext('2d');
+      if (ctxDoughnut) {
+        charts.doughnut = new Chart(ctxDoughnut, {
+          type: 'doughnut',
+          data: {
+            labels: ['Occupancy', 'Maintenance', 'Staff'],
+            datasets: [{ data: [74, 16, 10], backgroundColor: ['#1e3a5f', '#b0c4de', '#d4a43a'] }]
+          },
+          options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+      }
+    }
+
+    window.addEventListener('load', function() {
+      loginPage.style.display = 'block';
+      dashboard.classList.remove('active');
+      username.value = 'admin';
+      password.value = '1234';
+    });
+
+  })();
+</script>
+</body>
+</html>
